@@ -1,0 +1,1816 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alberti Brass Disk 1467 — Interactive Renaissance Cipher Wheel</title>
+  <meta name="description" content="Drag Leon Battista Alberti's 1467 concentric brass cipher disk directly by hand. Encode, decode, and trace polyalphabetic messages in real time with zero backend dependencies." />
+  <link rel="canonical" href="https://1nc0gn30.github.io/cipher-disk-alberti/" />
+
+  <!-- OpenGraph / Twitter -->
+  <meta property="og:title" content="Alberti Brass Disk 1467 — Interactive Renaissance Cipher Wheel" />
+  <meta property="og:description" content="Tactile dual SVG concentric brass cipher wheel tracing Leon Battista Alberti's 1467 De Componendis Cifris treatise. 100% client-side." />
+  <meta property="og:url" content="https://1nc0gn30.github.io/cipher-disk-alberti/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://1nc0gn30.github.io/cipher-disk-alberti/og-alberti-1467.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:site" content="@1nc0gn30" />
+  <meta name="twitter:creator" content="@1nc0gn30" />
+  <meta name="twitter:title" content="Alberti Brass Disk 1467 — Interactive Renaissance Cipher Wheel" />
+  <meta name="twitter:description" content="Drag the concentric brass rings to rotate alphabets and trace Leon Battista Alberti's 1467 polyalphabetic cipher." />
+  <meta name="twitter:image" content="https://1nc0gn30.github.io/cipher-disk-alberti/og-alberti-1467.png" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Schema.org JSON-LD @graph -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "Alberti Brass Disk 1467",
+        "url": "https://1nc0gn30.github.io/cipher-disk-alberti/",
+        "applicationCategory": "EducationalApplication",
+        "operatingSystem": "Any (Web Browser)",
+        "description": "An interactive, tactile Renaissance polyalphabetic brass cipher wheel based on Leon Battista Alberti's 1467 treatise De Componendis Cifris. Encodes, decodes, and visually traces messages entirely client-side.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "currency": "USD"
+        },
+        "creator": {
+          "@type": "Person",
+          "name": "Neal Frazier",
+          "alternateName": "Neal Frazier Tech",
+          "url": "https://www.nealfrazier.tech"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How does the Alberti Cipher Disk of 1467 work?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The Alberti cipher disk uses two concentric rings: a fixed outer ring (stabilis) with 20 uppercase Latin letters plus digits 1–4, and a rotating inner ring (mobilis) with a scrambled lowercase alphabet plus &. Rotating the inner ring switches the substitution alphabet mid-message to defeat frequency analysis."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does this tool send my messages to a server?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. All encoding, decoding, key shuffling, sound synthesis, and step-by-step tracing run 100% locally in your browser using JavaScript and SVG. Nothing is transmitted or stored externally."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is Alberti Brass Disk 1467 free to use?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. It is completely free, open-access, and unlocked with zero paywalls. Optional support is available via Buy Us a Coffee."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <style>
+    :root {
+      --bg: #0c0a07;
+      --bg-elev: #15120d;
+      --bg-card: rgba(24, 20, 14, 0.9);
+      --border: rgba(212, 166, 86, 0.22);
+      --border-strong: rgba(232, 201, 127, 0.48);
+      --brass-1: #f0d592;
+      --brass-2: #d4a656;
+      --brass-3: #9e732b;
+      --brass-4: #5a4016;
+      --verdigris: #5da696;
+      --verdigris-soft: rgba(93, 166, 150, 0.16);
+      --ink: #f3ecde;
+      --ink-muted: #aba08f;
+      --ink-dim: #796f60;
+      --danger: #d9735f;
+      --radius: 14px;
+      --radius-sm: 9px;
+      --shadow: 0 22px 60px rgba(0, 0, 0, 0.55);
+      --font-display: 'Syne', sans-serif;
+      --font-sans: 'Space Grotesk', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Subtle Renaissance brass engraving & vignette backdrop */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse 75% 55% at 50% -8%, rgba(212, 166, 86, 0.13), transparent 70%),
+        radial-gradient(circle at 12% 85%, rgba(93, 166, 150, 0.08), transparent 42%),
+        repeating-radial-gradient(circle at 50% 40%, rgba(212, 166, 86, 0.018) 0 1px, transparent 1px 44px);
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 18px clamp(14px, 3vw, 28px) 32px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 22px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-seal {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: conic-gradient(from 40deg, var(--brass-4), var(--brass-2), var(--brass-1), var(--brass-3), var(--brass-4));
+      padding: 2px;
+      box-shadow: 0 0 18px rgba(212, 166, 86, 0.25);
+    }
+
+    .brand-seal-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: #14100b;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--brass-1);
+      letter-spacing: -0.04em;
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(1.22rem, 2.4vw, 1.65rem);
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      color: var(--ink);
+    }
+
+    .brand-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 3px;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      font-family: var(--font-mono);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(212, 166, 86, 0.08);
+      color: var(--brass-1);
+      font-size: 0.7rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons & Controls */
+    button, .btn-link {
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--ink);
+      background: rgba(212, 166, 86, 0.08);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      min-height: 44px;
+      padding: 0 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      text-decoration: none;
+      transition: transform 0.14s ease, border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:hover, .btn-link:hover {
+      border-color: var(--border-strong);
+      background: rgba(212, 166, 86, 0.15);
+    }
+
+    button:active, .btn-link:active {
+      transform: translateY(1px);
+    }
+
+    button:focus-visible, .btn-link:focus-visible, textarea:focus-visible, select:focus-visible, input:focus-visible {
+      outline: 2px solid var(--brass-1);
+      outline-offset: 2px;
+    }
+
+    button.primary {
+      background: linear-gradient(135deg, var(--brass-2), var(--brass-3));
+      border-color: var(--brass-1);
+      color: #140f08;
+      font-weight: 700;
+    }
+
+    button.primary:hover {
+      background: linear-gradient(135deg, var(--brass-1), var(--brass-2));
+    }
+
+    button.active {
+      background: rgba(212, 166, 86, 0.22);
+      border-color: var(--brass-1);
+      color: var(--brass-1);
+    }
+
+    button.coffee {
+      border-color: rgba(212, 166, 86, 0.38);
+      color: var(--brass-1);
+      background: rgba(212, 166, 86, 0.06);
+      font-size: 0.8rem;
+    }
+
+    button.verdigris.active {
+      background: var(--verdigris-soft);
+      border-color: var(--verdigris);
+      color: #9be0d0;
+    }
+
+    /* Main Grid */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(320px, 1.05fr) minmax(320px, 1fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: clamp(14px, 2.2vw, 22px);
+      box-shadow: var(--shadow);
+      position: relative;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .panel-title {
+      font-family: var(--font-display);
+      font-size: 1.02rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      color: var(--brass-1);
+      margin: 0;
+    }
+
+    .panel-sub {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      font-family: var(--font-mono);
+    }
+
+    /* Disk Stage */
+    .disk-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .disk-wrap {
+      width: 100%;
+      max-width: 490px;
+      aspect-ratio: 1 / 1;
+      position: relative;
+      display: grid;
+      place-items: center;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #albertiSvg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.65));
+      cursor: grab;
+      outline: none;
+    }
+
+    #albertiSvg.dragging {
+      cursor: grabbing;
+    }
+
+    #innerRingGroup {
+      transform-box: view-box;
+      transform-origin: 260px 260px;
+      will-change: transform;
+    }
+
+    .cell-outer, .cell-inner {
+      transition: opacity 0.14s ease;
+    }
+
+    .disk-hud {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .hud-stat {
+      background: rgba(12, 10, 7, 0.78);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 10px;
+      text-align: center;
+    }
+
+    .hud-label {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      font-family: var(--font-mono);
+    }
+
+    .hud-value {
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--brass-1);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .disk-controls {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 12px;
+    }
+
+    .disk-hint {
+      margin: 10px 0 0;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      text-align: center;
+    }
+
+    /* Workbench */
+    .mode-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: rgba(12, 10, 7, 0.85);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .segmented button {
+      min-height: 38px;
+      border: 1px solid transparent;
+      background: transparent;
+      padding: 0 14px;
+      font-size: 0.82rem;
+    }
+
+    .segmented button.active {
+      background: linear-gradient(135deg, rgba(212, 166, 86, 0.28), rgba(158, 115, 43, 0.22));
+      border-color: var(--border-strong);
+      color: var(--brass-1);
+    }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 0.72rem;
+      font-family: var(--font-mono);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+    }
+
+    select, textarea, input[type="text"] {
+      width: 100%;
+      background: #0d0b08;
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      min-height: 44px;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 92px;
+      line-height: 1.5;
+    }
+
+    .output-box {
+      background: #0b0906;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      min-height: 82px;
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      color: var(--brass-1);
+      word-break: break-word;
+      letter-spacing: 0.06em;
+      line-height: 1.6;
+      white-space: pre-wrap;
+    }
+
+    .io-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+      margin-bottom: 14px;
+    }
+
+    .presets-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .presets-row span {
+      font-size: 0.72rem;
+      font-family: var(--font-mono);
+      color: var(--ink-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-right: 4px;
+    }
+
+    .preset-btn {
+      min-height: 36px;
+      padding: 0 10px;
+      font-size: 0.76rem;
+      font-family: var(--font-mono);
+    }
+
+    /* Alignment Key Bar */
+    .key-bar {
+      background: rgba(12, 10, 7, 0.85);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .key-code {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+      word-break: break-all;
+    }
+
+    .key-code strong {
+      color: var(--verdigris);
+    }
+
+    /* Live Trace Section */
+    .trace-section {
+      margin-top: 22px;
+    }
+
+    .trace-strip {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      max-height: 210px;
+      overflow-y: auto;
+      padding: 4px 2px;
+    }
+
+    .trace-chip {
+      min-height: 44px;
+      min-width: 56px;
+      padding: 5px 8px;
+      background: rgba(12, 10, 7, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      gap: 1px;
+      cursor: pointer;
+    }
+
+    .trace-chip.current {
+      border-color: var(--brass-1);
+      background: rgba(212, 166, 86, 0.2);
+      box-shadow: 0 0 0 1px rgba(240, 213, 146, 0.35);
+    }
+
+    .trace-chip.shift-event {
+      border-color: var(--verdigris);
+      background: var(--verdigris-soft);
+    }
+
+    .trace-chip .pair {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .trace-chip .pair em {
+      font-style: normal;
+      color: var(--brass-1);
+    }
+
+    .trace-chip .idx {
+      font-size: 0.64rem;
+      color: var(--ink-muted);
+    }
+
+    /* Live Bijection Table */
+    .bijection-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(46px, 1fr));
+      gap: 5px;
+      margin-top: 10px;
+    }
+
+    .bij-cell {
+      background: rgba(12, 10, 7, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 2px;
+      text-align: center;
+      font-family: var(--font-mono);
+      cursor: pointer;
+      min-height: 44px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .bij-cell.active {
+      border-color: var(--brass-1);
+      background: rgba(212, 166, 86, 0.2);
+    }
+
+    .bij-cell .out {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--brass-1);
+    }
+
+    .bij-cell .in {
+      font-size: 0.78rem;
+      color: var(--verdigris);
+    }
+
+    /* Treatise Strip */
+    .treatise-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-top: 22px;
+    }
+
+    .treatise-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+
+    .treatise-num {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      color: var(--verdigris);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .treatise-card h3 {
+      font-family: var(--font-display);
+      font-size: 1.02rem;
+      margin: 0 0 8px;
+      color: var(--brass-1);
+    }
+
+    .treatise-card p {
+      margin: 0;
+      font-size: 0.86rem;
+      color: var(--ink-muted);
+      line-height: 1.55;
+    }
+
+    /* Footer */
+    .site-footer {
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .footer-links a {
+      color: var(--brass-1);
+      text-decoration: none;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      border-bottom: 1px solid transparent;
+    }
+
+    .footer-links a:hover {
+      border-bottom-color: var(--brass-1);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(18px);
+      background: #1b160e;
+      color: var(--brass-1);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 50;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Responsive */
+    @media (max-width: 980px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .treatise-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .field-grid {
+        grid-template-columns: 1fr;
+      }
+      .disk-hud {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .hud-value {
+        font-size: 0.92rem;
+      }
+      .topbar {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .header-actions {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-seal" aria-hidden="true">
+          <div class="brand-seal-inner">1467</div>
+        </div>
+        <div class="brand-text">
+          <h1>Alberti Brass Disk 1467</h1>
+          <div class="brand-meta">
+            <span class="badge">Wildcard Lab #095</span>
+            <span class="badge">Day 29 / 100</span>
+            <span>De Componendis Cifris</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="soundToggle" type="button" class="verdigris" aria-pressed="false" title="Toggle brass ratchet click sound">
+          🔇 Ratchet Sound
+        </button>
+        <button id="degreeToggle" type="button" class="active" aria-pressed="true" title="Toggle astrolabe degree ring">
+          ◎ Degrees
+        </button>
+        <a class="btn-link coffee" href="https://buy.stripe.com/3cIfZg27PdKo2D64Ocfw40X" target="_blank" rel="noopener noreferrer">
+          ☕ Buy Us a Coffee
+        </a>
+      </div>
+    </header>
+
+    <main>
+      <div class="workspace">
+        <!-- LEFT: Interactive Concentric Brass Disk -->
+        <section class="panel disk-stage" aria-label="Interactive Alberti Cipher Disk">
+          <div class="panel-header" style="width:100%;">
+            <h2 class="panel-title">Concentric Brass Disk</h2>
+            <span class="panel-sub" id="ringSpecLabel">24-cell • Stabilis / Mobilis</span>
+          </div>
+
+          <div class="disk-wrap">
+            <svg id="albertiSvg" viewBox="0 0 520 520" role="application" tabindex="0" aria-label="Rotatable Alberti 1467 Brass Cipher Disk. Drag the inner ring or press left and right arrow keys to rotate.">
+              <title>Leon Battista Alberti 1467 Concentric Brass Cipher Disk</title>
+              <desc>Outer fixed ring (stabilis) displays uppercase letters and null digits. Inner rotating ring (mobilis) displays lowercase letters and ampersand. Drag to rotate the inner alphabet.</desc>
+              <defs>
+                <radialGradient id="brassBezel" cx="35%" cy="28%" r="72%">
+                  <stop offset="0%" stop-color="#f2d896" />
+                  <stop offset="28%" stop-color="#c99b4a" />
+                  <stop offset="68%" stop-color="#7c5920" />
+                  <stop offset="100%" stop-color="#3c2a0f" />
+                </radialGradient>
+                <radialGradient id="outerFace" cx="50%" cy="40%" r="60%">
+                  <stop offset="0%" stop-color="#261f15" />
+                  <stop offset="65%" stop-color="#17130d" />
+                  <stop offset="100%" stop-color="#0d0a07" />
+                </radialGradient>
+                <radialGradient id="innerFace" cx="42%" cy="32%" r="68%">
+                  <stop offset="0%" stop-color="#3a2c16" />
+                  <stop offset="48%" stop-color="#231a0d" />
+                  <stop offset="100%" stop-color="#140f08" />
+                </radialGradient>
+                <radialGradient id="hubGrad" cx="36%" cy="30%" r="65%">
+                  <stop offset="0%" stop-color="#f4dca0" />
+                  <stop offset="45%" stop-color="#b88937" />
+                  <stop offset="100%" stop-color="#4e3712" />
+                </radialGradient>
+                <radialGradient id="verdigrisGlow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="rgba(93,166,150,0.45)" />
+                  <stop offset="100%" stop-color="rgba(93,166,150,0)" />
+                </radialGradient>
+              </defs>
+
+              <!-- Outer decorative bezel & astrolabe degrees -->
+              <circle cx="260" cy="260" r="250" fill="url(#brassBezel)" />
+              <circle cx="260" cy="260" r="244" fill="#120f0b" stroke="#6f5020" stroke-width="1.5" />
+              <g id="degreeRingGroup"></g>
+
+              <!-- Fixed Outer Ring (Stabilis) -->
+              <circle cx="260" cy="260" r="222" fill="url(#outerFace)" stroke="#c99b4a" stroke-width="2" />
+              <circle cx="260" cy="260" r="176" fill="none" stroke="rgba(212,166,86,0.42)" stroke-width="1.2" />
+              <g id="outerRingGroup"></g>
+
+              <!-- Fixed Index Alignment Pointer at 12 o'clock -->
+              <g id="indexPointer" aria-hidden="true">
+                <polygon points="260,30 252,16 268,16" fill="#f2d896" stroke="#3c2a0f" stroke-width="1" />
+                <line x1="260" y1="30" x2="260" y2="215" stroke="rgba(242,216,150,0.22)" stroke-width="1" stroke-dasharray="3 4" />
+              </g>
+
+              <!-- Dynamic Sightline Ray (highlights active mapping pair) -->
+              <g id="sightlineGroup" opacity="0">
+                <line id="sightlineRay" x1="260" y1="260" x2="260" y2="42" stroke="#5da696" stroke-width="2.5" stroke-linecap="round" />
+                <circle id="sightlineOuterDot" cx="260" cy="60" r="18" fill="url(#verdigrisGlow)" />
+              </g>
+
+              <!-- Inner Rotating Ring (Mobilis) -->
+              <g id="innerRingGroup">
+                <circle cx="260" cy="260" r="172" fill="url(#brassBezel)" />
+                <circle cx="260" cy="260" r="167" fill="url(#innerFace)" stroke="#7c5920" stroke-width="1.5" />
+                <circle cx="260" cy="260" r="118" fill="none" stroke="rgba(212,166,86,0.45)" stroke-width="1.2" />
+                <g id="innerSegmentsGroup"></g>
+              </g>
+
+              <!-- Center Hub & Live Alignment Readout -->
+              <circle cx="260" cy="260" r="78" fill="#0f0c08" stroke="#c99b4a" stroke-width="2.5" />
+              <circle cx="260" cy="260" r="68" fill="none" stroke="rgba(212,166,86,0.25)" stroke-width="1" stroke-dasharray="4 3" />
+              <text x="260" y="238" text-anchor="middle" fill="#9a9182" font-family="JetBrains Mono, monospace" font-size="10" letter-spacing="1.6">ALIGNMENT</text>
+              <text id="hubAlignmentText" x="260" y="268" text-anchor="middle" fill="#f2d896" font-family="Syne, sans-serif" font-size="28" font-weight="800">A → g</text>
+              <text id="hubAngleText" x="260" y="290" text-anchor="middle" fill="#5da696" font-family="JetBrains Mono, monospace" font-size="11">STEP 0 • 0.0°</text>
+              <circle cx="260" cy="260" r="6" fill="url(#hubGrad)" opacity="0.2" />
+            </svg>
+          </div>
+
+          <div class="disk-hud" aria-live="polite">
+            <div class="hud-stat">
+              <div class="hud-label">Formula Key</div>
+              <div class="hud-value" id="hudKey">A = g</div>
+            </div>
+            <div class="hud-stat">
+              <div class="hud-label">Rotation</div>
+              <div class="hud-value" id="hudStep">0 / 24</div>
+            </div>
+            <div class="hud-stat">
+              <div class="hud-label">Active Angle</div>
+              <div class="hud-value" id="hudAngle">0.0°</div>
+            </div>
+          </div>
+
+          <div class="disk-controls">
+            <button id="stepPrevBtn" type="button" aria-label="Rotate inner disk counter-clockwise by one step">↺ −1 Step</button>
+            <button id="stepNextBtn" type="button" aria-label="Rotate inner disk clockwise by one step">+1 Step ↻</button>
+            <button id="resetAngleBtn" type="button" aria-label="Reset inner disk to step zero">⌖ Zero</button>
+            <button id="shuffleInnerBtn" type="button" aria-label="Shuffle inner ring alphabet">⇄ Shuffle Mobilis</button>
+          </div>
+          <p class="disk-hint">Drag the inner brass ring by hand, scroll, or use ← / → arrow keys.</p>
+        </section>
+
+        <!-- RIGHT: Cipher Workbench -->
+        <section class="panel" aria-label="Polyalphabetic Cipher Workbench">
+          <div class="panel-header">
+            <h2 class="panel-title">Cipher Workbench</h2>
+            <span class="panel-sub" id="statusModeLabel">ENCODE • MANUAL</span>
+          </div>
+
+          <div class="mode-row">
+            <div class="segmented" role="group" aria-label="Cipher direction">
+              <button id="encodeModeBtn" type="button" class="active" aria-pressed="true">Encode</button>
+              <button id="decodeModeBtn" type="button" aria-pressed="false">Decode</button>
+            </div>
+            <button id="animateBtn" type="button" class="primary">▶ Animate Trace</button>
+          </div>
+
+          <div class="field-grid">
+            <div class="field">
+              <label for="alphabetMode">Disk Alphabet</label>
+              <select id="alphabetMode">
+                <option value="alberti1467">1467 Classic (24 cells, +1–4)</option>
+                <option value="modern26">Modern A–Z (26 cells)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="shiftPolicy">Polyalphabetic Shift</label>
+              <select id="shiftPolicy">
+                <option value="manual">Manual (Disk + Uppercase Index)</option>
+                <option value="auto3">Auto-shift every 3 letters</option>
+                <option value="auto4">Auto-shift every 4 letters</option>
+                <option value="auto5">Auto-shift every 5 letters</option>
+                <option value="step1">Progressive (+1 per letter)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="presets-row">
+            <span>Presets:</span>
+            <button type="button" class="preset-btn" data-preset="Florentine Dispatch 1467: Send 3 ships to Arno gate">Florentine 1467</button>
+            <button type="button" class="preset-btn" data-preset="DE COMPONENDIS CIFRIS">Treatise Title</button>
+            <button type="button" class="preset-btn" data-preset="VAULT 124 OPEN AT DAWN">Null Digits 1–4</button>
+            <button type="button" class="preset-btn" data-preset="Polyalphabetic brass wheel defeats frequency analysis">Crypto Test</button>
+          </div>
+
+          <div class="field" style="margin-bottom:10px;">
+            <label for="inputText" id="inputLabel">Plaintext Input</label>
+            <textarea id="inputText" spellcheck="false" placeholder="Type plaintext or paste ciphertext…">Florentine Dispatch 1467: Send 3 ships to Arno gate</textarea>
+          </div>
+
+          <div class="field">
+            <label for="outputText" id="outputLabel">Ciphertext Output (Mobilis)</label>
+            <div id="outputText" class="output-box" role="region" aria-live="polite"></div>
+          </div>
+
+          <div class="io-actions">
+            <button id="copyOutputBtn" type="button">Copy Output</button>
+            <button id="swapBtn" type="button">⇅ Swap In / Out</button>
+            <button id="clearBtn" type="button">Clear</button>
+          </div>
+
+          <div class="key-bar">
+            <div class="key-code">Key: <strong id="keySignature">ALB-1467</strong></div>
+            <button id="copyKeyBtn" type="button" style="min-height:36px;padding:0 10px;font-size:0.76rem;">Copy Key</button>
+          </div>
+        </section>
+      </div>
+
+      <!-- LIVE TRACE RIBBON -->
+      <section class="panel trace-section" aria-label="Character by character cipher trace">
+        <div class="panel-header">
+          <h2 class="panel-title">Live Treatise Trace</h2>
+          <span class="panel-sub" id="traceSummary">Click any glyph to spin the brass disk to its exact alignment</span>
+        </div>
+        <div id="traceStrip" class="trace-strip" role="list"></div>
+      </section>
+
+      <!-- LIVE ALPHABET BIJECTION TABLE -->
+      <section class="panel trace-section" aria-label="Current alphabet substitution map">
+        <div class="panel-header">
+          <h2 class="panel-title">Active Substitution Table</h2>
+          <span class="panel-sub">Outer (fixed) → Inner (rotated) • Click any cell to illuminate sightline</span>
+        </div>
+        <div id="bijectionGrid" class="bijection-grid"></div>
+      </section>
+
+      <!-- HISTORICAL CONTEXT -->
+      <section class="treatise-grid" aria-label="Historical context of Alberti's 1467 cipher disk">
+        <article class="treatise-card">
+          <div class="treatise-num">01 • Florence, 1467</div>
+          <h3>The First Polyalphabetic Cipher</h3>
+          <p>In <em>De Componendis Cifris</em>, Leon Battista Alberti paired a fixed outer ring (<em>stabilis</em>) with a rotating inner ring (<em>mobilis</em>), ending 600 years of single-alphabet vulnerability to frequency analysis.</p>
+        </article>
+        <article class="treatise-card">
+          <div class="treatise-num">02 • Embedded Index Letters</div>
+          <h3>Mid-Message Wheel Rotation</h3>
+          <p>To switch alphabets, the sender turned the inner disk to align an agreed index letter with a new uppercase letter on the outer ring, then inserted that uppercase letter straight into the ciphertext.</p>
+        </article>
+        <article class="treatise-card">
+          <div class="treatise-num">03 • Superencipherment</div>
+          <h3>The Four Null Digits (1–4)</h3>
+          <p>Alberti placed digits <strong>1, 2, 3, and 4</strong> on the outer ring. Combined into 2-, 3-, or 4-digit codes, they stood for whole phrases—an early Renaissance nomenclator codebook layered atop the disk.</p>
+        </article>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div>Engineered by Neal Frazier Tech (@1nc0gn30) • NullAI Platform</div>
+      <div class="footer-links">
+        <a href="https://www.nealfrazier.tech/autopilot-100" target="_blank" rel="noopener noreferrer">Autopilot 100</a>
+        <a href="https://x.com/nealfraziertech" target="_blank" rel="noopener noreferrer">@nealfraziertech</a>
+        <a href="https://buy.stripe.com/3cIfZg27PdKo2D64Ocfw40X" target="_blank" rel="noopener noreferrer">☕ Buy Us a Coffee</a>
+      </div>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // === Historical & Modern Alphabets ===
+      const ALPHABETS = {
+        alberti1467: {
+          name: '1467 Classic (24 cells)',
+          outer: 'ABCDEFGILMNOPQRSTVXZ1234'.split(''),
+          innerDefault: 'gklnprtvz&xysomqihfdbace'.split(''),
+          indexChar: 'g'
+        },
+        modern26: {
+          name: 'Modern A–Z (26 cells)',
+          outer: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split(''),
+          innerDefault: 'qazwsxedcrfvtgbyhnujmikolp'.split(''),
+          indexChar: 'q'
+        }
+      };
+
+      // Classical Latin equivalence map for 1467 24-cell mode
+      const LATIN_MAP = {
+        'H': 'I', 'J': 'I', 'K': 'C', 'U': 'V', 'W': 'V', 'Y': 'I'
+      };
+
+      // === Application State ===
+      const state = {
+        alphabetKey: 'alberti1467',
+        outer: [...ALPHABETS.alberti1467.outer],
+        inner: [...ALPHABETS.alberti1467.innerDefault],
+        step: 0,           // discrete detent offset (0..N-1)
+        visualAngle: 0,    // continuous rotation in degrees (for dragging)
+        mode: 'encode',    // 'encode' | 'decode'
+        shiftPolicy: 'manual',
+        soundOn: false,
+        showDegrees: true,
+        highlightedIdx: -1,
+        traceEvents: [],
+        animTimer: null,
+        animIdx: -1,
+        dragging: false,
+        dragStartPointerAngle: 0,
+        dragStartVisualAngle: 0,
+        lastDetentStep: 0
+      };
+
+      // === DOM Elements ===
+      const svg = document.getElementById('albertiSvg');
+      const degreeRingGroup = document.getElementById('degreeRingGroup');
+      const outerRingGroup = document.getElementById('outerRingGroup');
+      const innerRingGroup = document.getElementById('innerRingGroup');
+      const innerSegmentsGroup = document.getElementById('innerSegmentsGroup');
+      const sightlineGroup = document.getElementById('sightlineGroup');
+      const sightlineRay = document.getElementById('sightlineRay');
+      const sightlineOuterDot = document.getElementById('sightlineOuterDot');
+      const hubAlignmentText = document.getElementById('hubAlignmentText');
+      const hubAngleText = document.getElementById('hubAngleText');
+
+      const hudKey = document.getElementById('hudKey');
+      const hudStep = document.getElementById('hudStep');
+      const hudAngle = document.getElementById('hudAngle');
+      const ringSpecLabel = document.getElementById('ringSpecLabel');
+      const statusModeLabel = document.getElementById('statusModeLabel');
+      const keySignature = document.getElementById('keySignature');
+
+      const encodeModeBtn = document.getElementById('encodeModeBtn');
+      const decodeModeBtn = document.getElementById('decodeModeBtn');
+      const alphabetMode = document.getElementById('alphabetMode');
+      const shiftPolicy = document.getElementById('shiftPolicy');
+      const inputText = document.getElementById('inputText');
+      const outputText = document.getElementById('outputText');
+      const inputLabel = document.getElementById('inputLabel');
+      const outputLabel = document.getElementById('outputLabel');
+      const traceStrip = document.getElementById('traceStrip');
+      const traceSummary = document.getElementById('traceSummary');
+      const bijectionGrid = document.getElementById('bijectionGrid');
+      const animateBtn = document.getElementById('animateBtn');
+      const soundToggle = document.getElementById('soundToggle');
+      const degreeToggle = document.getElementById('degreeToggle');
+      const toastEl = document.getElementById('toast');
+
+      const CX = 260, CY = 260;
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+
+      // === Web Audio API Brass Ratchet Click ===
+      let audioCtx = null;
+      function playRatchetClick() {
+        if (!state.soundOn) return;
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(1450, now);
+          osc.frequency.exponentialRampToValueAtTime(310, now + 0.022);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.028);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.03);
+        } catch (_) {
+          // Audio unavailable
+        }
+      }
+
+      // === Toast Helper ===
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1900);
+      }
+
+      // === Math Helpers ===
+      function mod(n, m) {
+        return ((n % m) + m) % m;
+      }
+
+      function svgEl(tag, attrs = {}) {
+        const el = document.createElementNS(SVG_NS, tag);
+        for (const [k, v] of Object.entries(attrs)) {
+          el.setAttribute(k, v);
+        }
+        return el;
+      }
+
+      function polar(r, deg) {
+        const rad = (deg - 90) * Math.PI / 180;
+        return { x: CX + r * Math.cos(rad), y: CY + r * Math.sin(rad) };
+      }
+
+      function getPointerAngle(clientX, clientY) {
+        const rect = svg.getBoundingClientRect();
+        const x = clientX - (rect.left + rect.width / 2);
+        const y = clientY - (rect.top + rect.height / 2);
+        return Math.atan2(y, x) * 180 / Math.PI;
+      }
+
+      function angleToStep(angleDeg) {
+        const n = state.outer.length;
+        const stepAngle = 360 / n;
+        // Positive clockwise rotation moves inner index i to outer position (i + step)
+        return mod(Math.round(angleDeg / stepAngle), n);
+      }
+
+      // === SVG Rendering ===
+      function buildDegreeRing() {
+        degreeRingGroup.innerHTML = '';
+        for (let d = 0; d < 360; d += 5) {
+          const isMajor = d % 30 === 0;
+          const isMid = d % 15 === 0;
+          const r1 = 242;
+          const r2 = isMajor ? 231 : (isMid ? 234 : 237);
+          const p1 = polar(r1, d);
+          const p2 = polar(r2, d);
+          degreeRingGroup.appendChild(svgEl('line', {
+            x1: p1.x.toFixed(2), y1: p1.y.toFixed(2),
+            x2: p2.x.toFixed(2), y2: p2.y.toFixed(2),
+            stroke: isMajor ? '#e8c97f' : 'rgba(212,166,86,0.45)',
+            'stroke-width': isMajor ? '1.5' : '0.8'
+          }));
+          if (d % 90 === 0) {
+            const pt = polar(227, d);
+            const txt = svgEl('text', {
+              x: pt.x.toFixed(2),
+              y: pt.y.toFixed(2),
+              fill: 'rgba(240,213,146,0.65)',
+              'font-family': 'JetBrains Mono, monospace',
+              'font-size': '7.5',
+              'text-anchor': 'middle',
+              'dominant-baseline': 'central'
+            });
+            txt.textContent = `${d}°`;
+            degreeRingGroup.appendChild(txt);
+          }
+        }
+        degreeRingGroup.style.display = state.showDegrees ? 'block' : 'none';
+      }
+
+      function buildRings() {
+        const n = state.outer.length;
+        const stepDeg = 360 / n;
+        outerRingGroup.innerHTML = '';
+        innerSegmentsGroup.innerHTML = '';
+
+        for (let i = 0; i < n; i++) {
+          const angle = i * stepDeg;
+          const dividerAngle = angle - stepDeg / 2;
+
+          // Outer divider spoke
+          const od1 = polar(176, dividerAngle);
+          const od2 = polar(222, dividerAngle);
+          outerRingGroup.appendChild(svgEl('line', {
+            x1: od1.x.toFixed(2), y1: od1.y.toFixed(2),
+            x2: od2.x.toFixed(2), y2: od2.y.toFixed(2),
+            stroke: 'rgba(212,166,86,0.28)',
+            'stroke-width': '1'
+          }));
+
+          // Outer letter (Stabilis)
+          const op = polar(199, angle);
+          const isDigit = /[1-4]/.test(state.outer[i]);
+          const og = svgEl('g', {
+            class: 'cell-outer',
+            'data-idx': i,
+            style: 'cursor:pointer'
+          });
+          const ot = svgEl('text', {
+            x: op.x.toFixed(2),
+            y: op.y.toFixed(2),
+            fill: isDigit ? '#5da696' : (i === 0 ? '#f4dca0' : '#f3ecde'),
+            'font-family': 'Syne, sans-serif',
+            'font-size': n === 26 ? '16' : '18',
+            'font-weight': '700',
+            'text-anchor': 'middle',
+            'dominant-baseline': 'central',
+            transform: `rotate(${angle.toFixed(2)} ${op.x.toFixed(2)} ${op.y.toFixed(2)})`
+          });
+          ot.textContent = state.outer[i];
+          og.appendChild(ot);
+          og.addEventListener('click', (e) => {
+            e.stopPropagation();
+            highlightOuterIndex(i);
+          });
+          outerRingGroup.appendChild(og);
+
+          // Inner divider spoke
+          const id1 = polar(118, dividerAngle);
+          const id2 = polar(167, dividerAngle);
+          innerSegmentsGroup.appendChild(svgEl('line', {
+            x1: id1.x.toFixed(2), y1: id1.y.toFixed(2),
+            x2: id2.x.toFixed(2), y2: id2.y.toFixed(2),
+            stroke: 'rgba(212,166,86,0.32)',
+            'stroke-width': '1'
+          }));
+
+          // Inner letter (Mobilis)
+          const ip = polar(143, angle);
+          const isIndex = i === 0;
+          if (isIndex) {
+            // Subtle brass jewel dot marking the primary index letter
+            const dotPos = polar(124, angle);
+            innerSegmentsGroup.appendChild(svgEl('circle', {
+              cx: dotPos.x.toFixed(2),
+              cy: dotPos.y.toFixed(2),
+              r: '3',
+              fill: '#5da696'
+            }));
+          }
+          const it = svgEl('text', {
+            x: ip.x.toFixed(2),
+            y: ip.y.toFixed(2),
+            fill: isIndex ? '#9be0d0' : '#e8c97f',
+            'font-family': 'JetBrains Mono, monospace',
+            'font-size': n === 26 ? '16' : '17.5',
+            'font-weight': isIndex ? '700' : '500',
+            'text-anchor': 'middle',
+            'dominant-baseline': 'central',
+            transform: `rotate(${angle.toFixed(2)} ${ip.x.toFixed(2)} ${ip.y.toFixed(2)})`
+          });
+          it.textContent = state.inner[i];
+          innerSegmentsGroup.appendChild(it);
+        }
+
+        // Inner decorative filigree ring
+        innerSegmentsGroup.appendChild(svgEl('circle', {
+          cx: CX, cy: CY, r: '104',
+          fill: 'none',
+          stroke: 'rgba(212,166,86,0.22)',
+          'stroke-width': '1',
+          'stroke-dasharray': '2 5'
+        }));
+
+        ringSpecLabel.textContent = `${n}-cell • Stabilis / Mobilis`;
+      }
+
+      function applyRingTransform() {
+        innerRingGroup.setAttribute('transform', `rotate(${state.visualAngle.toFixed(3)} ${CX} ${CY})`);
+        const n = state.outer.length;
+        const normalizedAngle = mod(state.visualAngle, 360);
+        const topOuter = state.outer[0];
+        const topInner = state.inner[mod(-state.step, n)];
+        hudKey.textContent = `${topOuter} = ${topInner}`;
+        hudStep.textContent = `${state.step} / ${n}`;
+        hudAngle.textContent = `${normalizedAngle.toFixed(1)}°`;
+        hubAlignmentText.textContent = `${topOuter} → ${topInner}`;
+        hubAngleText.textContent = `STEP ${state.step} • ${normalizedAngle.toFixed(1)}°`;
+
+        if (state.highlightedIdx >= 0 && state.highlightedIdx < n) {
+          const deg = state.highlightedIdx * (360 / n);
+          const pOuter = polar(199, deg);
+          const pEdge = polar(218, deg);
+          sightlineRay.setAttribute('x2', pEdge.x.toFixed(2));
+          sightlineRay.setAttribute('y2', pEdge.y.toFixed(2));
+          sightlineOuterDot.setAttribute('cx', pOuter.x.toFixed(2));
+          sightlineOuterDot.setAttribute('cy', pOuter.y.toFixed(2));
+          sightlineGroup.setAttribute('opacity', '1');
+        } else {
+          sightlineGroup.setAttribute('opacity', '0');
+        }
+      }
+
+      function highlightOuterIndex(idx) {
+        state.highlightedIdx = idx;
+        applyRingTransform();
+        renderBijectionTable();
+      }
+
+      function setStep(newStep, { animate = true, click = false } = {}) {
+        const n = state.outer.length;
+        const s = mod(newStep, n);
+        if (click && s !== state.step) playRatchetClick();
+        state.step = s;
+        const target = s * (360 / n);
+        if (animate) {
+          // Shortest angular path
+          let delta = target - mod(state.visualAngle, 360);
+          if (delta > 180) delta -= 360;
+          if (delta < -180) delta += 360;
+          state.visualAngle += delta;
+        } else {
+          state.visualAngle = target;
+        }
+        applyRingTransform();
+        updateCipher();
+      }
+
+      // === Cipher Engine ===
+      function normalizeOuterChar(ch) {
+        const up = ch.toUpperCase();
+        if (state.outer.includes(up)) return up;
+        if (state.alphabetKey === 'alberti1467' && LATIN_MAP[up]) return LATIN_MAP[up];
+        return null;
+      }
+
+      function getInnerAtOuter(outerIdx, stepOffset) {
+        const n = state.outer.length;
+        return state.inner[mod(outerIdx - stepOffset, n)];
+      }
+
+      function getOuterIdxForInner(innerChar, stepOffset) {
+        const n = state.outer.length;
+        const innerIdx = state.inner.indexOf(innerChar);
+        if (innerIdx === -1) return -1;
+        return mod(innerIdx + stepOffset, n);
+      }
+
+      function computeShiftRuleEvery() {
+        switch (state.shiftPolicy) {
+          case 'auto3': return 3;
+          case 'auto4': return 4;
+          case 'auto5': return 5;
+          case 'step1': return 1;
+          default: return 0;
+        }
+      }
+
+      function updateCipher() {
+        const text = inputText.value || '';
+        const n = state.outer.length;
+        const every = computeShiftRuleEvery();
+        let activeStep = state.step;
+        let lettersProcessed = 0;
+        let out = '';
+        const events = [];
+
+        if (state.mode === 'encode') {
+          for (let i = 0; i < text.length; i++) {
+            const raw = text[i];
+            const mappedOuter = normalizeOuterChar(raw);
+            if (!mappedOuter) {
+              out += raw;
+              continue;
+            }
+            let shiftedHere = false;
+            if (every > 0 && lettersProcessed > 0 && lettersProcessed % every === 0) {
+              activeStep = mod(activeStep + 1, n);
+              shiftedHere = true;
+            }
+            const oIdx = state.outer.indexOf(mappedOuter);
+            const cChar = getInnerAtOuter(oIdx, activeStep);
+            out += cChar;
+            events.push({
+              pos: i,
+              inChar: raw.toUpperCase() === mappedOuter ? mappedOuter : `${raw.toUpperCase()}→${mappedOuter}`,
+              outChar: cChar,
+              outerIdx: oIdx,
+              step: activeStep,
+              shifted: shiftedHere
+            });
+            lettersProcessed++;
+          }
+        } else {
+          // Decode: accept inner alphabet letters; uppercase outer letter triggers historical mid-message shift
+          for (let i = 0; i < text.length; i++) {
+            const raw = text[i];
+            // Historical Alberti uppercase index indicator in manual mode
+            if (state.shiftPolicy === 'manual' && state.outer.includes(raw) && raw === raw.toUpperCase() && !state.inner.includes(raw)) {
+              const newOuterIdx = state.outer.indexOf(raw);
+              activeStep = mod(newOuterIdx, n);
+              events.push({
+                pos: i,
+                inChar: raw,
+                outChar: '↻',
+                outerIdx: newOuterIdx,
+                step: activeStep,
+                shifted: true
+              });
+              continue;
+            }
+            const lower = raw.toLowerCase();
+            if (state.inner.includes(lower)) {
+              let shiftedHere = false;
+              if (every > 0 && lettersProcessed > 0 && lettersProcessed % every === 0) {
+                activeStep = mod(activeStep + 1, n);
+                shiftedHere = true;
+              }
+              const oIdx = getOuterIdxForInner(lower, activeStep);
+              const pChar = state.outer[oIdx];
+              out += pChar;
+              events.push({
+                pos: i,
+                inChar: lower,
+                outChar: pChar,
+                outerIdx: oIdx,
+                step: activeStep,
+                shifted: shiftedHere
+              });
+              lettersProcessed++;
+            } else {
+              out += raw;
+            }
+          }
+        }
+
+        state.traceEvents = events;
+        outputText.textContent = out || '—';
+
+        const policyShort = shiftPolicy.options[shiftPolicy.selectedIndex].text.split(' ')[0].toUpperCase();
+        statusModeLabel.textContent = `${state.mode.toUpperCase()} • ${policyShort}`;
+
+        const tag = state.alphabetKey === 'alberti1467' ? 'ALB-1467' : 'ALB-AZ26';
+        keySignature.textContent = `${tag}:${state.inner.join('')}:${state.step}`;
+
+        renderTrace();
+        renderBijectionTable();
+      }
+
+      function renderTrace() {
+        traceStrip.innerHTML = '';
+        const events = state.traceEvents;
+        if (!events.length) {
+          traceSummary.textContent = 'Enter letters or digits to trace alignments';
+          return;
+        }
+        const limit = Math.min(events.length, 64);
+        traceSummary.textContent = events.length > limit
+          ? `Showing first ${limit} of ${events.length} glyphs • Click any glyph to inspect`
+          : `${events.length} traced glyph${events.length === 1 ? '' : 's'} • Click any glyph to spin disk`;
+
+        for (let i = 0; i < limit; i++) {
+          const ev = events[i];
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'trace-chip' + (ev.shifted ? ' shift-event' : '') + (i === state.animIdx ? ' current' : '');
+          btn.setAttribute('role', 'listitem');
+          btn.innerHTML = `<span class="pair">${ev.inChar}→<em>${ev.outChar}</em></span><span class="idx">S${ev.step}</span>`;
+          btn.addEventListener('click', () => {
+            stopAnimation();
+            state.animIdx = i;
+            state.step = ev.step;
+            state.visualAngle = ev.step * (360 / state.outer.length);
+            state.highlightedIdx = ev.outerIdx;
+            applyRingTransform();
+            playRatchetClick();
+            renderTrace();
+            renderBijectionTable();
+          });
+          traceStrip.appendChild(btn);
+        }
+      }
+
+      function renderBijectionTable() {
+        bijectionGrid.innerHTML = '';
+        const n = state.outer.length;
+        for (let i = 0; i < n; i++) {
+          const outerCh = state.outer[i];
+          const innerCh = getInnerAtOuter(i, state.step);
+          const cell = document.createElement('button');
+          cell.type = 'button';
+          cell.className = 'bij-cell' + (state.highlightedIdx === i ? ' active' : '');
+          cell.innerHTML = `<span class="out">${outerCh}</span><span class="in">${innerCh}</span>`;
+          cell.setAttribute('aria-label', `${outerCh} maps to ${innerCh}`);
+          cell.addEventListener('click', () => {
+            highlightOuterIndex(i);
+          });
+          bijectionGrid.appendChild(cell);
+        }
+      }
+
+      // === Trace Animation ===
+      function stopAnimation() {
+        if (state.animTimer) {
+          clearInterval(state.animTimer);
+          state.animTimer = null;
+          animateBtn.textContent = '▶ Animate Trace';
+        }
+      }
+
+      function toggleAnimation() {
+        if (state.animTimer) {
+          stopAnimation();
+          return;
+        }
+        if (!state.traceEvents.length) {
+          showToast('Enter a message first to animate the trace.');
+          return;
+        }
+        let idx = 0;
+        const max = Math.min(state.traceEvents.length, 64);
+        animateBtn.textContent = '■ Stop Trace';
+        const runStep = () => {
+          if (idx >= max) {
+            stopAnimation();
+            return;
+          }
+          const ev = state.traceEvents[idx];
+          state.animIdx = idx;
+          if (state.step !== ev.step) playRatchetClick();
+          state.step = ev.step;
+          state.visualAngle = ev.step * (360 / state.outer.length);
+          state.highlightedIdx = ev.outerIdx;
+          applyRingTransform();
+          renderTrace();
+          renderBijectionTable();
+          idx++;
+        };
+        runStep();
+        state.animTimer = setInterval(runStep, 340);
+      }
+
+      // === Direct Hand Drag Rotation (Pointer Events) ===
+      svg.addEventListener('pointerdown', (e) => {
+        // Ignore clicks on outer ring letter labels
+        if (e.target.closest('.cell-outer')) return;
+        stopAnimation();
+        state.dragging = true;
+        svg.classList.add('dragging');
+        svg.setPointerCapture(e.pointerId);
+        state.dragStartPointerAngle = getPointerAngle(e.clientX, e.clientY);
+        state.dragStartVisualAngle = state.visualAngle;
+        state.lastDetentStep = state.step;
+      });
+
+      svg.addEventListener('pointermove', (e) => {
+        if (!state.dragging) return;
+        const currAngle = getPointerAngle(e.clientX, e.clientY);
+        let delta = currAngle - state.dragStartPointerAngle;
+        if (delta > 180) delta -= 360;
+        if (delta < -180) delta += 360;
+        state.visualAngle = state.dragStartVisualAngle + delta;
+        const newStep = angleToStep(state.visualAngle);
+        if (newStep !== state.lastDetentStep) {
+          state.lastDetentStep = newStep;
+          state.step = newStep;
+          playRatchetClick();
+          updateCipher();
+        }
+        applyRingTransform();
+      });
+
+      function endDrag(e) {
+        if (!state.dragging) return;
+        state.dragging = false;
+        svg.classList.remove('dragging');
+        try { svg.releasePointerCapture(e.pointerId); } catch (_) {}
+        const snappedStep = angleToStep(state.visualAngle);
+        setStep(snappedStep, { animate: true, click: false });
+      }
+
+      svg.addEventListener('pointerup', endDrag);
+      svg.addEventListener('pointercancel', endDrag);
+
+      // Mouse wheel fine rotation
+      svg.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        stopAnimation();
+        setStep(state.step + (e.deltaY > 0 ? 1 : -1), { animate: true, click: true });
+      }, { passive: false });
+
+      // Keyboard arrow rotation when SVG is focused
+      svg.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          stopAnimation();
+          setStep(state.step + 1, { animate: true, click: true });
+        } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
+          e.preventDefault();
+          stopAnimation();
+          setStep(state.step - 1, { animate: true, click: true });
+        } else if (e.key === '0' || e.key === 'Home') {
+          e.preventDefault();
+          stopAnimation();
+          setStep(0, { animate: true, click: true });
+        }
+      });
+
+      // === Control Wiring ===
+      document.getElementById('stepPrevBtn').addEventListener('click', () => {
+        stopAnimation();
+        setStep(state.step - 1, { animate: true, click: true });
+      });
+
+      document.getElementById('stepNextBtn').addEventListener('click', () => {
+        stopAnimation();
+        setStep(state.step + 1, { animate: true, click: true });
+      });
+
+      document.getElementById('resetAngleBtn').addEventListener('click', () => {
+        stopAnimation();
+        state.highlightedIdx = -1;
+        setStep(0, { animate: true, click: true });
+        showToast('Disk aligned to step 0.');
+      });
+
+      document.getElementById('shuffleInnerBtn').addEventListener('click', () => {
+        stopAnimation();
+        const arr = [...state.inner];
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        state.inner = arr;
+        buildRings();
+        applyRingTransform();
+        updateCipher();
+        playRatchetClick();
+        showToast('Mobilis inner ring reshuffled.');
+      });
+
+      encodeModeBtn.addEventListener('click', () => {
+        stopAnimation();
+        state.mode = 'encode';
+        encodeModeBtn.classList.add('active');
+        encodeModeBtn.setAttribute('aria-pressed', 'true');
+        decodeModeBtn.classList.remove('active');
+        decodeModeBtn.setAttribute('aria-pressed', 'false');
+        inputLabel.textContent = 'Plaintext Input';
+        outputLabel.textContent = 'Ciphertext Output (Mobilis)';
+        updateCipher();
+      });
+
+      decodeModeBtn.addEventListener('click', () => {
+        stopAnimation();
+        state.mode = 'decode';
+        decodeModeBtn.classList.add('active');
+        decodeModeBtn.setAttribute('aria-pressed', 'true');
+        encodeModeBtn.classList.remove('active');
+        encodeModeBtn.setAttribute('aria-pressed', 'false');
+        inputLabel.textContent = 'Ciphertext Input (Mobilis)';
+        outputLabel.textContent = 'Decoded Plaintext (Stabilis)';
+        updateCipher();
+      });
+
+      alphabetMode.addEventListener('change', () => {
+        stopAnimation();
+        const spec = ALPHABETS[alphabetMode.value];
+        state.alphabetKey = alphabetMode.value;
+        state.outer = [...spec.outer];
+        state.inner = [...spec.innerDefault];
+        state.step = 0;
+        state.visualAngle = 0;
+        state.highlightedIdx = -1;
+        buildRings();
+        applyRingTransform();
+        updateCipher();
+        showToast(`Switched to ${spec.name}.`);
+      });
+
+      shiftPolicy.addEventListener('change', () => {
+        stopAnimation();
+        state.shiftPolicy = shiftPolicy.value;
+        updateCipher();
+      });
+
+      inputText.addEventListener('input', () => {
+        stopAnimation();
+        updateCipher();
+      });
+
+      animateBtn.addEventListener('click', toggleAnimation);
+
+      document.querySelectorAll('.preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          stopAnimation();
+          state.mode = 'encode';
+          encodeModeBtn.classList.add('active');
+          decodeModeBtn.classList.remove('active');
+          inputLabel.textContent = 'Plaintext Input';
+          outputLabel.textContent = 'Ciphertext Output (Mobilis)';
+          inputText.value = btn.dataset.preset;
+          updateCipher();
+        });
+      });
+
+      document.getElementById('copyOutputBtn').addEventListener('click', async () => {
+        const val = outputText.textContent;
+        if (!val || val === '—') return;
+        try {
+          await navigator.clipboard.writeText(val);
+          showToast('Output copied to clipboard.');
+        } catch (_) {
+          showToast('Clipboard unavailable — select output manually.');
+        }
+      });
+
+      document.getElementById('copyKeyBtn').addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(keySignature.textContent);
+          showToast('Disk key signature copied.');
+        } catch (_) {
+          showToast('Clipboard unavailable.');
+        }
+      });
+
+      document.getElementById('swapBtn').addEventListener('click', () => {
+        stopAnimation();
+        const out = outputText.textContent;
+        if (!out || out === '—') return;
+        inputText.value = out;
+        if (state.mode === 'encode') {
+          decodeModeBtn.click();
+        } else {
+          encodeModeBtn.click();
+        }
+      });
+
+      document.getElementById('clearBtn').addEventListener('click', () => {
+        stopAnimation();
+        inputText.value = '';
+        state.animIdx = -1;
+        state.highlightedIdx = -1;
+        applyRingTransform();
+        updateCipher();
+      });
+
+      soundToggle.addEventListener('click', () => {
+        state.soundOn = !state.soundOn;
+        soundToggle.classList.toggle('active', state.soundOn);
+        soundToggle.setAttribute('aria-pressed', String(state.soundOn));
+        soundToggle.textContent = state.soundOn ? '🔊 Ratchet Sound' : '🔇 Ratchet Sound';
+        if (state.soundOn) playRatchetClick();
+      });
+
+      degreeToggle.addEventListener('click', () => {
+        state.showDegrees = !state.showDegrees;
+        degreeToggle.classList.toggle('active', state.showDegrees);
+        degreeToggle.setAttribute('aria-pressed', String(state.showDegrees));
+        degreeRingGroup.style.display = state.showDegrees ? 'block' : 'none';
+      });
+
+      // === Boot ===
+      buildDegreeRing();
+      buildRings();
+      applyRingTransform();
+      updateCipher();
+    })();
+  </script>
+</body>
+</html>
